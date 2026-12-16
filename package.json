@@ -1,0 +1,11 @@
+{
+  "name": "crypto-signal-pro",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "start": "node dashboard.js"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
