@@ -236,6 +236,9 @@ const HTML_PAGE = `<!DOCTYPE html>
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Crypto Signal" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <link rel="apple-touch-icon" href="/icon.svg" />
   <title>Crypto Signal Pro — ผู้ช่วยดูตลาดคริปโต</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -580,7 +583,49 @@ const HTML_PAGE = `<!DOCTYPE html>
 </body>
 </html>`;
 
+const ICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fde047"/>
+      <stop offset="100%" stop-color="#eab308"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <circle cx="256" cy="256" r="168" fill="none" stroke="url(#gold)" stroke-width="18" opacity="0.9"/>
+  <circle cx="256" cy="256" r="136" fill="url(#gold)"/>
+  <text x="256" y="308" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="168" font-weight="900" fill="#0b1120">₿</text>
+  <circle cx="388" cy="124" r="34" fill="#22c55e" stroke="#0f172a" stroke-width="12"/>
+</svg>`;
+
+const MANIFEST_JSON = JSON.stringify({
+  name: 'Crypto Signal Pro',
+  short_name: 'Crypto Signal',
+  start_url: '/',
+  display: 'standalone',
+  background_color: '#0b1120',
+  theme_color: '#0b1120',
+  icons: [
+    { src: '/icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any maskable' },
+  ],
+});
+
 const server = http.createServer(async (req, res) => {
+  if (req.url === '/icon.svg') {
+    res.writeHead(200, { 'Content-Type': 'image/svg+xml; charset=utf-8', 'Cache-Control': 'public, max-age=86400' });
+    res.end(ICON_SVG);
+    return;
+  }
+
+  if (req.url === '/manifest.json') {
+    res.writeHead(200, { 'Content-Type': 'application/manifest+json; charset=utf-8' });
+    res.end(MANIFEST_JSON);
+    return;
+  }
+
   if (req.url === '/api/prices') {
     try {
       const data = await getFastPrices();
